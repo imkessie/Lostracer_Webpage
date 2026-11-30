@@ -436,12 +436,12 @@
     function evaluatePasswordStrength(pw) {
         if (!pw) return { level: 0, label: '' };
         let score = 0;
-        if (pw.length >= 6) score += 1;
+        if (pw.length >= 8) score += 1;
         if (pw.length >= 10 || /[0-9]/.test(pw)) score += 1;
         if (/[A-Z]/.test(pw) && /[^A-Za-z0-9]/.test(pw)) score += 1;
         else if (/[a-z]/.test(pw) && /[A-Z]/.test(pw) && /[0-9]/.test(pw)) score = 3;
 
-        if (pw.length < 6) score = 1;
+        if (pw.length < 8) score = 1;
         const labels = { 1: 'Weak — add more characters or numbers', 2: 'Fair — mix uppercase or symbols', 3: 'Strong password' };
         return { level: Math.min(3, Math.max(1, score)), label: labels[Math.min(3, Math.max(1, score))] };
     }

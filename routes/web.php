@@ -67,6 +67,7 @@ Route::middleware(['auth', 'active_user'])->group(function () {
 
         Route::post('/security/items/{item}/delete', [SecurityController::class, 'deleteItem'])->name('security.items.delete');
         Route::post('/security/items/{item}/dispose', [SecurityController::class, 'disposeItem'])->name('security.items.dispose');
+        Route::post('/security/items/{item}/manual-handover', [SecurityController::class, 'manualHandover'])->name('security.items.manual_handover');
 
         Route::get('/security/users', [SecurityController::class, 'users'])->name('security.users');
         Route::post('/security/users/{user}/block', [SecurityController::class, 'blockUser'])->name('security.users.block');

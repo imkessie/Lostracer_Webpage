@@ -128,7 +128,7 @@ nav.topbar {
 }
 
 .topbar-inner {
-    max-width: 1200px;
+    max-width: 1320px;
     min-height: 64px;
     margin: 0 auto;
     padding: 0 24px;
@@ -387,7 +387,7 @@ nav.topbar {
    ========================================================= */
 main.container {
     width: 100%;
-    max-width: 1200px;
+    max-width: 1320px;
     margin: 0 auto;
     padding: 28px 24px 56px;
     flex: 1 0 auto;
@@ -1080,19 +1080,25 @@ input[type="radio"] {
 
 .feed-grid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
 }
 
 @media (min-width: 640px) {
     .feed-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
 @media (min-width: 1024px) {
     .feed-grid {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1280px) {
+    .feed-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
 
@@ -1701,7 +1707,7 @@ footer.site-footer {
 }
 
 .footer-inner {
-    max-width: 1200px;
+    max-width: 1320px;
     margin: 0 auto;
     display: flex;
     flex-wrap: wrap;

@@ -285,6 +285,45 @@
                     </form>
                 @endif
 
+                @if($item->type === 'found' && !$item->isTerminal())
+                    @if($item->hasApprovedClaim())
+                        <div class="alert alert-info" style="margin-bottom: 14px;">
+                            <div class="alert-body">
+                                An approved claim is awaiting pickup for this item. Process standard release from <a href="{{ route('claims.index') }}" style="font-weight: 700;">Verification &amp; Handover</a>.
+                            </div>
+                        </div>
+                    @else
+                        <form action="{{ route('security.items.manual_handover', $item) }}"
+                              method="POST"
+                              enctype="multipart/form-data"
+                              data-confirm="Release this found item on-site to the external visitor and mark the post as returned?"
+                              data-confirm-title="Manual On-Site Handover"
+                              data-confirm-label="Confirm Manual Release"
+                              style="margin-bottom: 14px; padding: 14px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--canvas);">
+                            @csrf
+                            <div style="font-size: 13px; font-weight: 700; color: var(--primary-navy); margin-bottom: 4px;">
+                                Manual On-Site Handover (External Visitor)
+                            </div>
+                            <p class="caption" style="margin: 0 0 12px;">
+                                Use when returning an item in person to an external campus visitor without an app account.
+                            </p>
+                            <div class="form-group" style="margin-bottom: 10px;">
+                                <label for="visitor_recipient_name">Visitor Name &amp; ID Reference</label>
+                                <input id="visitor_recipient_name" type="text" name="recipient_name" placeholder="e.g. Budi Santoso (KTP 3174...)" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 10px;">
+                                <label for="visitor_handover_notes">On-Site Verification Notes</label>
+                                <input id="visitor_handover_notes" type="text" name="notes" placeholder="e.g. External guest verified KTP and described item details at Main Gate." required>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 10px;">
+                                <label for="visitor_handover_photo">Handover Photo (Optional &bull; Max 4MB)</label>
+                                <input id="visitor_handover_photo" type="file" name="handover_photo" accept="image/*" data-max-kb="4096">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm">Record Manual Handover &amp; Close Post</button>
+                        </form>
+                    @endif
+                @endif
+
                 <form action="{{ route('security.items.delete', $item) }}"
                       method="POST"
                       class="danger-box"

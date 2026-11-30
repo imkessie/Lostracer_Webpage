@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Item;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -76,6 +77,71 @@ class SecurityController extends Controller
 
         return redirect()->route('audit.index')
             ->with('success', 'Item disposal has been recorded in the audit log.');
+    }
+
+    /**
+     * 2b. Record Manual On-Site Handover for External Campus Visitor (EDG-07).
+     */
+    public function manualHandover(Request $request, Item $item)
+    {
+        if ($item->type !== 'found') {
+            abort(404, 'Manual handover is only available for found items.');
+        }
+
+        if ($item->isTerminal()) {
+            return back()->with('error', 'This item is already in a terminal status.');
+        }
+
+        if ($item->hasApprovedClaim()) {
+            return back()->with('error', 'This item already has an approved claim awaiting pickup.');
+        }
+
+        $validated = $request->validate([
+            'recipient_name' => ['required', 'string', 'min:3', 'max:150'],
+            'notes' => ['required', 'string', 'min:5', 'max:500'],
+            'handover_photo' => ['nullable', 'image', 'max:4096'],
+        ], [
+            'recipient_name.required' => 'Visitor name or ID reference is required for manual custody release.',
+            'notes.required' => 'Verification and release notes are required for manual custody release.',
+        ]);
+
+        $handoverPhotoPath = $request->hasFile('handover_photo')
+            ? $request->file('handover_photo')->store('handovers', 'local')
+            : null;
+
+        DB::transaction(function () use ($item, $validated, $handoverPhotoPath) {
+            $now = now();
+
+            $item->update(['status' => 'returned']);
+
+            $item->claims()
+                ->where('status', 'pending')
+                ->update([
+                    'status' => 'rejected',
+                    'verified_by' => Auth::id(),
+                    'verification_notes' => 'Item was released on-site to the verified owner via manual security handover.',
+                    'decided_at' => $now,
+                ]);
+
+            $auditNote = sprintf(
+                'Manual on-site handover completed (external visitor). Officer: %s | Recipient: %s | Location: %s | Notes: %s',
+                Auth::user()->name,
+                $validated['recipient_name'],
+                $item->custody_location ?? '-',
+                $validated['notes']
+            );
+
+            AuditLog::record(
+                'HANDOVER_COMPLETED',
+                $item->id,
+                null,
+                $auditNote,
+                $handoverPhotoPath
+            );
+        });
+
+        return redirect()->route('items.show', $item)
+            ->with('success', 'Manual on-site handover recorded and post closed as returned.');
     }
 
     /**

@@ -240,4 +240,47 @@ class ClaimAndHandoverTest extends TestCase
 
         $this->assertEquals(3, Claim::where('user_id', $this->claimant->id)->count()); // 1 withdrawn + 2 rejected
     }
+
+    public function test_edg07_security_can_record_manual_handover_for_external_visitor(): void
+    {
+        $pendingClaim = Claim::create([
+            'item_id' => $this->foundItem->id,
+            'user_id' => $this->claimant->id,
+            'proof_description' => 'Pending claim before external visitor verification.',
+            'proof_file_path' => UploadedFile::fake()->image('p.jpg')->store('claims', 'local'),
+            'status' => 'pending',
+            'attempt_no' => 1,
+        ]);
+
+        // Only security may record manual handover
+        $this->actingAs($this->claimant)
+            ->post(route('security.items.manual_handover', $this->foundItem), [
+                'recipient_name' => 'External Visitor',
+                'notes' => 'Verified ID at gate.',
+            ])
+            ->assertForbidden();
+
+        $this->actingAs($this->itAdmin)
+            ->post(route('security.items.manual_handover', $this->foundItem), [
+                'recipient_name' => 'External Visitor',
+                'notes' => 'Verified ID at gate.',
+            ])
+            ->assertForbidden();
+
+        $this->actingAs($this->security)
+            ->post(route('security.items.manual_handover', $this->foundItem), [
+                'recipient_name' => 'Budi Santoso (KTP 317401)',
+                'notes' => 'Verified physical KTP and item description at Main Gate.',
+                'handover_photo' => UploadedFile::fake()->image('visitor-handover.jpg'),
+            ])
+            ->assertRedirect(route('items.show', $this->foundItem));
+
+        $this->assertEquals('returned', $this->foundItem->fresh()->status);
+        $this->assertEquals('rejected', $pendingClaim->fresh()->status);
+        $this->assertDatabaseHas('audit_logs', [
+            'item_id' => $this->foundItem->id,
+            'claim_id' => null,
+            'action' => 'HANDOVER_COMPLETED',
+        ]);
+    }
 }

@@ -54,7 +54,7 @@
                     <div class="form-group">
                         <label for="password">Password</label>
                         <div style="position: relative;">
-                            <input id="password" type="password" name="password" placeholder="Min. 6 characters" autocomplete="new-password" minlength="6" required style="padding-right: 60px;">
+                            <input id="password" type="password" name="password" placeholder="Min. 8 characters" autocomplete="new-password" minlength="8" required style="padding-right: 60px;">
                             <button type="button" class="password-toggle" data-password-toggle="password" aria-pressed="false">Show</button>
                         </div>
                         <div class="pw-strength-wrap" data-pw-strength-wrap hidden>
@@ -70,7 +70,7 @@
                     <div class="form-group">
                         <label for="password_confirmation">Confirm Password</label>
                         <div style="position: relative;">
-                            <input id="password_confirmation" type="password" name="password_confirmation" placeholder="Repeat password" autocomplete="new-password" minlength="6" required style="padding-right: 60px;">
+                            <input id="password_confirmation" type="password" name="password_confirmation" placeholder="Repeat password" autocomplete="new-password" minlength="8" required style="padding-right: 60px;">
                             <button type="button" class="password-toggle" data-password-toggle="password_confirmation" aria-pressed="false">Show</button>
                         </div>
                         <span class="field-feedback" data-password-match></span>

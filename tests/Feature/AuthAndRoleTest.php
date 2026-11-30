@@ -40,6 +40,17 @@ class AuthAndRoleTest extends TestCase
 
     public function test_campus_student_can_register_and_login(): void
     {
+        // Passwords shorter than 8 characters must be rejected
+        $shortResponse = $this->post('/register', [
+            'name' => 'Short Password',
+            'email' => 'shortpw@student.uph.edu',
+            'password' => '1234567',
+            'password_confirmation' => '1234567',
+        ]);
+
+        $shortResponse->assertSessionHasErrors('password');
+        $this->assertDatabaseMissing('users', ['email' => 'shortpw@student.uph.edu']);
+
         $response = $this->post('/register', [
             'name' => 'Kessie',
             'email' => 'kessie@student.uph.edu',
