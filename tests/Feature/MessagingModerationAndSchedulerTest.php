@@ -383,18 +383,23 @@ class MessagingModerationAndSchedulerTest extends TestCase
     {
         $this->seed();
 
-        $security = User::where('email', 'security@uph.edu')->firstOrFail();
-        $itAdmin = User::where('email', 'admin@uph.edu')->firstOrFail();
+        $this->assertEquals(30, User::where('role', 'user')->count());
+        $this->assertEquals(5, User::where('role', 'security')->count());
+        $this->assertEquals(2, User::where('role', 'it_admin')->count());
+        $this->assertEquals(13, Item::count());
+
+        $security = User::where('email', 'petrus.manullang@uph.edu')->firstOrFail();
+        $itAdmin = User::where('email', 'albertus.hartawan@uph.edu')->firstOrFail();
 
         $this->actingAs($security)
-            ->get(route('audit.index', ['q' => 'Tumbler']))
+            ->get(route('audit.index', ['q' => 'Corkcicle']))
             ->assertOk();
 
         $this->actingAs($security)
-            ->get(route('security.users', ['status' => 'active', 'q' => 'kessie']))
+            ->get(route('security.users', ['status' => 'active', 'q' => 'kevin']))
             ->assertOk()
             ->assertSee('User Account Moderation')
-            ->assertSee('kessie@student.uph.edu');
+            ->assertSee('kevin.wijaya@student.uph.edu');
 
         // Branded 404 page renders cleanly
         $this->actingAs($security)
@@ -407,7 +412,7 @@ class MessagingModerationAndSchedulerTest extends TestCase
             ->assertOk()
             ->assertSee('Verification & Handover');
 
-        $user = User::where('email', 'kessie@student.uph.edu')->firstOrFail();
+        $user = User::where('email', 'kevin.wijaya@student.uph.edu')->firstOrFail();
         $this->actingAs($user)
             ->get(route('claims.index'))
             ->assertOk()
